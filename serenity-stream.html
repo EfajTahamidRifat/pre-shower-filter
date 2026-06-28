@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serenity Stream — Pure Water, Pure Life</title>
+<style>
+  :root {
+    --bg: #060c10;
+    --fg: #e8f4f8;
+    --muted: rgba(232,244,248,0.55);
+    --accent: #4dd9f0;
+    --accent2: #1a9db5;
+    --glass: rgba(255,255,255,0.06);
+    --border: rgba(77,217,240,0.18);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: Georgia, "Times New Roman", serif;
+    --radius: 1rem;
+  }
+
+  * { padding: 0; margin: 0; box-sizing: border-box; }
+
+  html {
+    background-color: var(--bg);
+    transition: background-color 0.8s cubic-bezier(0.19,1,0.22,1);
+    scroll-behavior: smooth;
+  }
+  body { color: var(--fg); font-family: var(--font); overflow-x: clip; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ── PRELOADER ── */
+  .loader {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
+    background: var(--bg);
+  }
+  .loader-ripple {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 2px solid var(--accent);
+    animation: ripple 1.4s ease-out infinite;
+  }
+  @keyframes ripple {
+    0%   { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  .loader-brand { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; color: var(--accent); }
+  .loader-pct { font-size: 0.9rem; letter-spacing: 0.12em; color: var(--muted); }
+  .loader-pct::after { content: "%"; }
+
+  /* ── HEADER ── */
+  header {
+    position: fixed; top: 0; left: 0; width: 100%; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.4rem 2rem;
+    backdrop-filter: blur(0px);
+    transition: backdrop-filter 0.4s, background 0.4s;
+  }
+  header.scrolled { background: rgba(6,12,16,0.72); backdrop-filter: blur(16px); }
+  .brand { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+  .brand span { color: var(--accent); }
+
+  .burger {
+    position: relative; z-index: 50; width: 44px; height: 44px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer; background: none; border: none;
+  }
+  .burger span { width: 26px; height: 2px; background: var(--fg); transform-origin: center; display: block; transition: background 0.2s; }
+
+  /* ── NAV PANEL ── */
+  .nav-panel {
+    position: fixed; top: 0; right: 0; height: 100%; width: 100%; max-width: 480px; z-index: 40;
+    background: #020810; color: #fff;
+    padding: 7rem 3rem 3rem;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border-left: 1px solid var(--border);
+  }
+  .nav-links { display: flex; flex-direction: column; gap: 0.5rem; }
+  .nav-links a { font-size: 2.8rem; text-transform: uppercase; font-weight: 600; transition: color 0.2s; letter-spacing: -0.01em; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-contact { display: flex; flex-direction: column; gap: 1.5rem; font-size: 0.95rem; color: rgba(255,255,255,0.55); }
+  .nav-socials { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .nav-socials a { text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.08em; }
+  .nav-socials a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 2rem 5rem;
+  }
+  .hero-video {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover; z-index: 0;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(
+      160deg,
+      rgba(6,12,16,0.5) 0%,
+      rgba(6,12,16,0.2) 40%,
+      rgba(6,12,16,0.75) 100%
+    );
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 900px; }
+  .hero-badge {
+    display: inline-block; padding: 0.4rem 1rem;
+    border: 1px solid var(--accent); color: var(--accent);
+    font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+    border-radius: 2rem; margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 9vw, 7.5rem); font-weight: 700;
+    letter-spacing: -0.03em; line-height: 0.92; text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .sub {
+    max-width: 520px; font-size: 1.1rem; color: var(--muted);
+    font-family: var(--font-serif); line-height: 1.6; margin-bottom: 2.5rem;
+  }
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 1rem 2.4rem; background: var(--accent); color: #06080a;
+    font-weight: 700; font-size: 1rem; letter-spacing: 0.05em; text-transform: uppercase;
+    border-radius: 3rem; cursor: pointer; border: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(77,217,240,0.4); }
+  .btn-price { font-size: 1.3rem; color: var(--fg); font-weight: 300; letter-spacing: 0.05em; }
+  .btn-price strong { color: var(--accent); font-size: 2rem; font-weight: 700; }
+
+  /* ── MARQUEE ── */
+  .marquee-belt {
+    overflow: hidden; white-space: nowrap;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1.2rem 0;
+  }
+  .marquee-row { display: flex; }
+  .marquee-item {
+    display: flex; align-items: center; gap: 1.5rem; padding: 0 1.5rem;
+    font-size: clamp(1.1rem, 2.5vw, 1.8rem); text-transform: uppercase;
+    font-weight: 500; white-space: nowrap; color: var(--muted);
+  }
+  .marquee-item .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+
+  /* ── STATS ── */
+  .stats-row {
+    display: flex; flex-wrap: wrap; gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-box {
+    flex: 1 1 200px; padding: 3rem 2rem;
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .stat-box:last-child { border-right: none; }
+  .stat-num { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700; color: var(--accent); letter-spacing: -0.03em; }
+  .stat-label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+
+  /* ── FEATURES (sticky stacking) ── */
+  .features { padding: 6rem 2rem 2rem; }
+  .section-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent); margin-bottom: 1rem; }
+  .section-heading { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; text-transform: uppercase; margin-bottom: 4rem; letter-spacing: -0.02em; }
+  .section-heading em { font-style: normal; color: var(--accent); }
+
+  .stack-card {
+    position: sticky;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 0;
+    display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;
+  }
+  .stack-card .index { font-size: 0.9rem; color: var(--muted); flex: none; width: 3rem; letter-spacing: 0.05em; }
+  .stack-card .feat-icon { font-size: 2rem; flex: none; width: 3rem; }
+  .stack-card .title { font-size: clamp(1.4rem, 3vw, 2rem); flex: 1 1 240px; font-weight: 600; }
+  .stack-card .desc { flex: 1 1 300px; color: var(--muted); font-family: var(--font-serif); font-size: 1rem; line-height: 1.6; }
+
+  /* ── HOW IT WORKS ── */
+  .how { padding: 6rem 2rem; }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2px; margin-top: 3rem; }
+  .step-card {
+    background: var(--glass); border: 1px solid var(--border);
+    padding: 2.5rem; border-radius: var(--radius);
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .step-num { font-size: 3rem; font-weight: 700; color: var(--accent); opacity: 0.3; line-height: 1; }
+  .step-title { font-size: 1.2rem; font-weight: 600; }
+  .step-desc { color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+
+  /* ── SPECS ── */
+  .specs { padding: 6rem 2rem; }
+  .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 3rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .spec-row { display: flex; padding: 1.2rem 1.8rem; border-bottom: 1px solid var(--border); gap: 1.5rem; }
+  .spec-row:nth-child(even) { background: var(--glass); }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-key { flex: none; width: 180px; color: var(--muted); font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .spec-val { font-weight: 600; font-size: 0.95rem; color: var(--accent); }
+
+  /* ── PRODUCT SECTION ── */
+  .product-section {
+    padding: 6rem 2rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+  }
+  .product-img-wrap { position: relative; }
+  .product-img-wrap img { width: 100%; border-radius: var(--radius); display: block; }
+  .product-tag {
+    position: absolute; top: 1.5rem; left: 1.5rem;
+    background: var(--accent); color: #06080a; font-weight: 700;
+    font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.4rem 0.9rem; border-radius: 2rem;
+  }
+  .product-info { display: flex; flex-direction: column; gap: 1.5rem; }
+  .product-info h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; letter-spacing: -0.02em; text-transform: uppercase; line-height: 1; }
+  .product-info h2 em { color: var(--accent); font-style: normal; }
+  .product-info p { color: var(--muted); font-family: var(--font-serif); font-size: 1rem; line-height: 1.7; }
+  .product-pills { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .pill {
+    padding: 0.4rem 0.9rem; border: 1px solid var(--border); border-radius: 2rem;
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+  }
+  .price-row { display: flex; align-items: baseline; gap: 0.8rem; }
+  .price-amount { font-size: 3.5rem; font-weight: 700; color: var(--accent); line-height: 1; }
+  .price-note { color: var(--muted); font-size: 0.9rem; }
+
+  /* ── PACKAGE ── */
+  .packages { padding: 4rem 2rem 6rem; }
+  .package-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  .package-card {
+    background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 2rem;
+  }
+  .package-card.featured { border-color: var(--accent); }
+  .package-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--accent); margin-bottom: 0.8rem; }
+  .package-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .package-items { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+  .package-items li { font-size: 0.95rem; color: var(--muted); display: flex; gap: 0.6rem; align-items: flex-start; }
+  .package-items li::before { content: "✓"; color: var(--accent); font-weight: 700; flex: none; }
+
+  /* ── BUY CTA ── */
+  .buy-cta {
+    padding: 8rem 2rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .buy-cta-glow {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(77,217,240,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .buy-cta h2 {
+    font-size: clamp(3rem, 8vw, 6rem); font-weight: 700; text-transform: uppercase;
+    letter-spacing: -0.03em; line-height: 0.92; margin-bottom: 1rem; position: relative;
+  }
+  .buy-cta h2 em { color: var(--accent); font-style: normal; }
+  .buy-cta p { color: var(--muted); font-family: var(--font-serif); font-size: 1.1rem; margin-bottom: 3rem; position: relative; }
+  .buy-cta-row { display: flex; align-items: center; justify-content: center; gap: 2rem; flex-wrap: wrap; position: relative; }
+  .btn-buy-big {
+    display: inline-flex; align-items: center; gap: 0.8rem;
+    padding: 1.2rem 3rem; background: var(--accent); color: #06080a;
+    font-weight: 800; font-size: 1.1rem; letter-spacing: 0.08em; text-transform: uppercase;
+    border-radius: 3rem; cursor: pointer; border: none; text-decoration: none;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .btn-buy-big:hover { transform: scale(1.06) translateY(-3px); box-shadow: 0 20px 60px rgba(77,217,240,0.5); }
+  .buy-contact { color: var(--muted); font-size: 0.9rem; }
+  .buy-contact a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ── FOOTER ── */
+  footer { padding: 4rem 2rem 3rem; border-top: 1px solid var(--border); }
+  .footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .footer-brand { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.02em; text-transform: uppercase; }
+  .footer-brand span { color: var(--accent); }
+  .footer-tagline { font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem; }
+  .footer-links { display: flex; flex-direction: column; gap: 0.5rem; }
+  .footer-links a { color: var(--muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.07em; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--accent); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.8rem; color: var(--muted); }
+
+  @media (max-width: 768px) {
+    .product-section { grid-template-columns: 1fr; gap: 3rem; }
+    .specs-grid { grid-template-columns: 1fr; }
+    .stat-box { border-right: none; border-bottom: 1px solid var(--border); }
+    .nav-links a { font-size: 2.2rem; }
+    .hero-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div class="loader" id="loader">
+  <div class="loader-ripple"></div>
+  <div class="loader-brand" data-scramble>SERENITY STREAM</div>
+  <div class="loader-pct" id="loader-pct">0</div>
+</div>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="brand">Serenity <span>Stream</span></div>
+  <button class="burger" id="burger" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+</header>
+
+<!-- NAV PANEL -->
+<div class="nav-panel" id="nav-panel">
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#features">Features</a>
+    <a href="#specs">Specs</a>
+    <a href="#buy">Buy Now</a>
+  </div>
+  <div class="nav-contact">
+    <div>WhatsApp: <a href="https://wa.me/8801748305640" style="color:var(--accent)">+8801748305640</a></div>
+    <div class="nav-socials">
+      <a href="https://wa.me/8801748305640">WhatsApp</a>
+      <a href="#buy">Order Now</a>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="assets/videos/shower.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">15-Level Water Purification System</div>
+      <h1 data-split-headline>Pure Water.<br><em>Pure Life.</em></h1>
+      <p class="sub">High-output shower filter that removes chlorine, fluoride & heavy metals — transforming hard water into a spa-like experience.</p>
+      <div class="hero-cta">
+        <a href="https://wa.me/8801748305640" class="btn-primary" target="_blank" rel="noopener">
+          Buy Now — $90
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+        </a>
+        <div class="btn-price">Only <strong>$90</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-belt">
+    <div class="marquee-row" id="marquee-1">
+      <span class="marquee-item">Removes Chlorine <span class="dot"></span></span>
+      <span class="marquee-item">Filters Fluoride <span class="dot"></span></span>
+      <span class="marquee-item">Softens Hard Water <span class="dot"></span></span>
+      <span class="marquee-item">15-Level Purification <span class="dot"></span></span>
+      <span class="marquee-item">Protects Skin &amp; Hair <span class="dot"></span></span>
+      <span class="marquee-item">Easy Install <span class="dot"></span></span>
+      <span class="marquee-item">50,000L Filter Life <span class="dot"></span></span>
+      <span class="marquee-item">Removes Chlorine <span class="dot"></span></span>
+      <span class="marquee-item">Filters Fluoride <span class="dot"></span></span>
+      <span class="marquee-item">Softens Hard Water <span class="dot"></span></span>
+      <span class="marquee-item">15-Level Purification <span class="dot"></span></span>
+      <span class="marquee-item">Protects Skin &amp; Hair <span class="dot"></span></span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row" id="about">
+    <div class="stat-box">
+      <div class="stat-num" data-count="15">0</div>
+      <div class="stat-label">Filtration Levels</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" data-count="50000">0</div>
+      <div class="stat-label">Litre Filter Life</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" data-count="8">0</div>
+      <div class="stat-label">L/min Clean Flow</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" data-count="4">0</div>
+      <div class="stat-label">Months Duration</div>
+    </div>
+  </div>
+
+  <!-- PRODUCT IMAGE + INFO -->
+  <section class="product-section">
+    <div class="product-img-wrap">
+      <div class="product-tag">New Arrival</div>
+      <img src="assets/images/hero.png" alt="Serenity Stream Shower Water Filter" />
+    </div>
+    <div class="product-info" id="product">
+      <h2>The <em>Ultimate</em> Shower Filter</h2>
+      <p>High Output Shower Water Filter engineered to remove chlorine, fluoride, heavy metals, rust, sediment, and colloids. Multi-layer activated carbon filtration transforms ordinary tap water into purified, skin-nourishing water — every single shower.</p>
+      <p>Ideal for families, especially the elderly, pregnant women, and children seeking a healthier, safer bathing experience.</p>
+      <div class="product-pills">
+        <span class="pill">ABS Material</span>
+        <span class="pill">4–80°C Range</span>
+        <span class="pill">Activated Carbon</span>
+        <span class="pill">1–5 Micron Accuracy</span>
+        <span class="pill">Removable Filter</span>
+      </div>
+      <div class="price-row">
+        <div class="price-amount">$90</div>
+        <div class="price-note">Free worldwide shipping</div>
+      </div>
+      <a href="https://wa.me/8801748305640" class="btn-primary" target="_blank" rel="noopener" style="align-self:flex-start">
+        Order via WhatsApp
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- FEATURES — STICKY STACK -->
+  <section class="features" id="features">
+    <div class="section-label">Why Choose Us</div>
+    <h2 class="section-heading">Built To <em>Purify</em></h2>
+
+    <div class="stack-card"><span class="index">01</span><span class="feat-icon">🔬</span><div class="title">15-Level Deep Purification</div><div class="desc">Purification first intercepts the filter with multi-layer composite filtration — removing rust, red worms, sediment, colloids and more at 1–5 micron accuracy.</div></div>
+    <div class="stack-card"><span class="index">02</span><span class="feat-icon">🌿</span><div class="title">Protect Skin & Moisturise Hair</div><div class="desc">Eliminates chlorine and chemical residues that strip natural oils from skin and hair. Softer, silkier water delivers a spa-like experience every morning.</div></div>
+    <div class="stack-card"><span class="index">03</span><span class="feat-icon">💧</span><div class="title">Softens Hard Water</div><div class="desc">Activated carbon working principle dissolves calcium deposits and heavy metals, transforming harsh tap water into gentle, nourishing softened water.</div></div>
+    <div class="stack-card"><span class="index">04</span><span class="feat-icon">👨‍👩‍👧‍👦</span><div class="title">Safe For The Whole Family</div><div class="desc">Suitable for all family members — especially the elderly, pregnant women, and children. Enjoy healthy bath time without worrying about harmful contaminants.</div></div>
+    <div class="stack-card"><span class="index">05</span><span class="feat-icon">⚡</span><div class="title">Easy Installation</div><div class="desc">Tool-free, universal connection fits any standard shower head. Install in minutes — no plumber needed. Removable filter element for effortless replacement.</div></div>
+    <div class="stack-card"><span class="index">06</span><span class="feat-icon">👗</span><div class="title">Laundry That Stays Vibrant</div><div class="desc">Filtered softened water keeps your clothes clean and colours intact. No more fading or stiff fabrics from harsh mineral-heavy tap water.</div></div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how">
+    <div class="section-label">The Process</div>
+    <h2 class="section-heading">How It <em>Works</em></h2>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-num">01</div><div class="step-title">Water Enters</div><div class="step-desc">Tap water flows into the Serenity Stream housing unit, triggering the multi-stage filtration process.</div></div>
+      <div class="step-card"><div class="step-num">02</div><div class="step-title">Composite Filter</div><div class="step-desc">The composite filter element captures sediment, rust, colloids and red worms at 1–5 micron precision.</div></div>
+      <div class="step-card"><div class="step-num">03</div><div class="step-title">Activated Carbon</div><div class="step-desc">Activated carbon absorbs chlorine, fluoride, heavy metals and chemical residues from the water stream.</div></div>
+      <div class="step-card"><div class="step-num">04</div><div class="step-title">Pure Output</div><div class="step-desc">Clean, soft, purified water flows at 8L/min — ready to nourish your skin, hair, and wellbeing.</div></div>
+    </div>
+  </section>
+
+  <!-- SPECS -->
+  <section class="specs" id="specs">
+    <div class="section-label">Technical Details</div>
+    <h2 class="section-heading">Full <em>Specifications</em></h2>
+    <div class="specs-grid">
+      <div class="spec-row"><span class="spec-key">Filtration Levels</span><span class="spec-val">15 Levels</span></div>
+      <div class="spec-row"><span class="spec-key">Material</span><span class="spec-val">ABS Plastic</span></div>
+      <div class="spec-row"><span class="spec-key">Temperature Range</span><span class="spec-val">4°C – 80°C</span></div>
+      <div class="spec-row"><span class="spec-key">Working Principle</span><span class="spec-val">Activated Carbon</span></div>
+      <div class="spec-row"><span class="spec-key">Filter Type</span><span class="spec-val">Composite Filter</span></div>
+      <div class="spec-row"><span class="spec-key">Filtration Accuracy</span><span class="spec-val">1–5 Microns</span></div>
+      <div class="spec-row"><span class="spec-key">Clean Water Flow</span><span class="spec-val">8 L/min</span></div>
+      <div class="spec-row"><span class="spec-key">Working Pressure</span><span class="spec-val">≥0.1–0.35 MPa</span></div>
+      <div class="spec-row"><span class="spec-key">Applications</span><span class="spec-val">Shower · Washstand</span></div>
+      <div class="spec-row"><span class="spec-key">Filtration Life</span><span class="spec-val">50,000L (~4 Months)</span></div>
+      <div class="spec-row"><span class="spec-key">Filter Element</span><span class="spec-val">Removable & Replaceable</span></div>
+      <div class="spec-row"><span class="spec-key">Water Function</span><span class="spec-val">Washing & Bathing</span></div>
+    </div>
+  </section>
+
+  <!-- PACKAGES -->
+  <section class="packages">
+    <div class="section-label">What's Included</div>
+    <h2 class="section-heading">Choose Your <em>Package</em></h2>
+    <div class="package-grid">
+      <div class="package-card featured">
+        <div class="package-label">Type 1 — Full Kit</div>
+        <div class="package-title">Complete Water Purifier</div>
+        <ul class="package-items">
+          <li>1× Serenity Stream Water Purifier (with filter element installed)</li>
+          <li>1× Installation Manual</li>
+          <li>Universal shower head connector</li>
+          <li>Ready to use out of the box</li>
+        </ul>
+      </div>
+      <div class="package-card">
+        <div class="package-label">Type 2 — Replacement</div>
+        <div class="package-title">Replacement Filter Element</div>
+        <ul class="package-items">
+          <li>1× Replacement filter element</li>
+          <li>Compatible with Type 1 housing</li>
+          <li>Extends filter life another 4 months</li>
+          <li>Easy tool-free replacement</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUY CTA -->
+  <section class="buy-cta" id="buy">
+    <div class="buy-cta-glow"></div>
+    <h2>Ready for <em>Pure</em><br>Water?</h2>
+    <p>Experience the difference with Serenity Stream — only $90, shipped worldwide.</p>
+    <div class="buy-cta-row">
+      <a href="https://wa.me/8801748305640" class="btn-buy-big" target="_blank" rel="noopener">
+        Buy Now — $90
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+    </div>
+    <div class="buy-contact" style="margin-top:2rem">
+      Contact us on WhatsApp: <a href="https://wa.me/8801748305640" target="_blank" rel="noopener">+8801748305640</a>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">Serenity <span>Stream</span></div>
+      <div class="footer-tagline">Pure Water. Pure Life.</div>
+    </div>
+    <div class="footer-links">
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#specs">Specifications</a>
+      <a href="#buy">Order Now</a>
+    </div>
+    <div class="footer-links">
+      <a href="https://wa.me/8801748305640" target="_blank" rel="noopener">WhatsApp Us</a>
+      <a href="https://wa.me/8801748305640" target="_blank" rel="noopener">+8801748305640</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Serenity Stream. All rights reserved.</span>
+    <span>Healthy water for every family.</span>
+  </div>
+</footer>
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Observer.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger, Observer);
+
+/* ── SCRAMBLE TEXT ── */
+function scrambleText(el, { duration = 800, chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" } = {}) {
+  const original = el.textContent;
+  const start = Date.now();
+  const interval = setInterval(() => {
+    const elapsed = Date.now() - start;
+    const progress = Math.min(elapsed / duration, 1);
+    el.textContent = original.split("").map((ch, i) =>
+      i < Math.floor(progress * original.length) ? original[i] :
+      (Math.random() < 0.5 ? chars[Math.floor(Math.random() * chars.length)] : ch)
+    ).join("");
+    if (progress === 1) { el.textContent = original; clearInterval(interval); }
+  }, 40);
+}
+
+/* ── PRELOADER ── */
+function gateOnAssetsLoaded(onProgress, onDone) {
+  const assets = [...document.querySelectorAll("img, video")];
+  if (!assets.length) return onDone();
+  let loaded = 0;
+  assets.forEach(el => {
+    const mark = () => { loaded++; onProgress(loaded / assets.length); if (loaded === assets.length) onDone(); };
+    if (el.tagName === "IMG") el.complete ? mark() : el.addEventListener("load", mark, { once: true });
+    else el.readyState >= 3 ? mark() : el.addEventListener("loadeddata", mark, { once: true });
+    el.addEventListener("error", mark, { once: true });
+  });
+}
+
+const pctEl = document.getElementById("loader-pct");
+let revealed = false;
+
+function revealPage() {
+  if (revealed) return;
+  revealed = true;
+  gsap.timeline()
+    .to("#loader", { yPercent: -100, duration: 0.9, ease: "power3.inOut" })
+    .add(() => scrambleText(document.querySelector("header .brand"), { duration: 600 }), "-=0.2")
+    .from(".hero h1", { y: 80, opacity: 0, duration: 1, ease: "power3.out" }, "-=0.4")
+    .from(".hero .sub", { y: 30, opacity: 0, duration: 0.8, ease: "power2.out" }, "-=0.6")
+    .from(".hero-badge", { y: 20, opacity: 0, duration: 0.6, ease: "power2.out" }, "-=0.8")
+    .from(".hero-cta", { y: 20, opacity: 0, duration: 0.6, ease: "power2.out" }, "-=0.5");
+}
+
+gateOnAssetsLoaded(f => { pctEl.textContent = Math.floor(f * 100); }, revealPage);
+scrambleText(document.querySelector(".loader-brand"));
+setTimeout(revealPage, 5000);
+
+/* ── HEADER SCROLL ── */
+ScrollTrigger.create({
+  start: "top -60",
+  onUpdate: self => document.getElementById("header").classList.toggle("scrolled", self.progress > 0),
+});
+
+/* ── BURGER / NAV ── */
+const burgerEl = document.getElementById("burger");
+const burgerSpans = burgerEl.querySelectorAll("span");
+const navPanel = document.getElementById("nav-panel");
+gsap.set(navPanel, { xPercent: 100 });
+const navLinks = gsap.utils.toArray(".nav-links a, .nav-contact");
+gsap.set(navLinks, { autoAlpha: 0, x: -20 });
+const panelTl = gsap.timeline({ paused: true })
+  .to(navPanel, { xPercent: 0, duration: 0.8, ease: "power3.out" })
+  .to(navLinks, { autoAlpha: 1, x: 0, stagger: 0.07, duration: 0.5, ease: "power2.out" }, "<");
+const iconTl = gsap.timeline({ paused: true })
+  .to(burgerSpans[0], { rotate: 45, y: 4, duration: 0.3, ease: "power2.inOut" })
+  .to(burgerSpans[1], { rotate: -45, y: -4, duration: 0.3, ease: "power2.inOut" }, "<");
+
+let navOpen = false;
+burgerEl.addEventListener("click", () => {
+  navOpen = !navOpen;
+  if (navOpen) { panelTl.play(); iconTl.play(); }
+  else { panelTl.reverse(); iconTl.reverse(); }
+});
+navPanel.querySelectorAll(".nav-links a").forEach(a => {
+  a.addEventListener("click", () => { panelTl.reverse(); iconTl.reverse(); navOpen = false; });
+});
+
+/* ── MARQUEE ── */
+function horizontalLoop(items, { speed = 1, repeat = -1, paddingRight = 0 } = {}) {
+  items = gsap.utils.toArray(items);
+  const tl = gsap.timeline({ repeat, defaults: { ease: "none" }, onReverseComplete: () => tl.totalTime(tl.rawTime() + tl.duration() * 100) });
+  const widths = [], xPercents = [];
+  const pixelsPerSecond = speed * 100;
+  let totalWidth;
+  gsap.set(items, { xPercent: (i, el) => { widths[i] = parseFloat(gsap.getProperty(el, "width", "px")); return (xPercents[i] = (parseFloat(gsap.getProperty(el, "x", "px")) / widths[i]) * 100 + gsap.getProperty(el, "xPercent")); } });
+  gsap.set(items, { x: 0 });
+  const last = items.length - 1;
+  totalWidth = items[last].offsetLeft + (xPercents[last] / 100) * widths[last] - items[0].offsetLeft + items[last].offsetWidth * gsap.getProperty(items[last], "scaleX") + paddingRight;
+  items.forEach((item, i) => {
+    const curX = (xPercents[i] / 100) * widths[i];
+    const distanceToStart = item.offsetLeft + curX - items[0].offsetLeft;
+    const distanceToLoop = distanceToStart + widths[i] * gsap.getProperty(item, "scaleX");
+    tl.to(item, { xPercent: ((curX - distanceToLoop) / widths[i]) * 100, duration: distanceToLoop / pixelsPerSecond }, 0)
+      .fromTo(item, { xPercent: ((curX - distanceToLoop + totalWidth) / widths[i]) * 100 }, { xPercent: xPercents[i], duration: (curX - distanceToLoop + totalWidth - curX) / pixelsPerSecond, immediateRender: false }, distanceToLoop / pixelsPerSecond);
+  });
+  tl.progress(1, true).progress(0, true);
+  return tl;
+}
+
+const marquee1 = horizontalLoop("#marquee-1 .marquee-item", { repeat: -1, paddingRight: 40 });
+Observer.create({
+  onChangeY(self) {
+    const factor = self.deltaY < 0 ? -2.5 : 2.5;
+    gsap.timeline({ defaults: { ease: "none" } })
+      .to(marquee1, { timeScale: factor * 2, duration: 0.2, overwrite: true })
+      .to(marquee1, { timeScale: 1, duration: 1 }, "+=0.3");
+  }
+});
+
+/* ── STATS COUNTER ── */
+document.querySelectorAll("[data-count]").forEach(el => {
+  const target = parseInt(el.dataset.count);
+  ScrollTrigger.create({
+    trigger: el,
+    start: "top 85%",
+    once: true,
+    onEnter: () => gsap.to(el, {
+      textContent: target,
+      duration: 1.5,
+      ease: "power2.out",
+      snap: { textContent: 1 },
+      onUpdate() { el.textContent = Math.floor(parseFloat(el.textContent)).toLocaleString(); }
+    })
+  });
+});
+
+/* ── STICKY STACK CARDS ── */
+document.querySelectorAll(".stack-card").forEach((card, i) => {
+  card.style.top = `calc(8vh + ${i * 2.5}rem)`;
+  gsap.from(card, {
+    y: 80, opacity: 0, duration: 0.9, ease: "circ.out",
+    scrollTrigger: { trigger: card, start: "top 88%" }
+  });
+});
+
+/* ── STEP CARDS ── */
+gsap.from(".step-card", {
+  y: 60, opacity: 0, duration: 0.8, stagger: 0.12, ease: "power2.out",
+  scrollTrigger: { trigger: ".steps-grid", start: "top 80%" }
+});
+
+/* ── SPEC ROWS ── */
+gsap.from(".spec-row", {
+  x: -30, opacity: 0, duration: 0.5, stagger: 0.04, ease: "power2.out",
+  scrollTrigger: { trigger: ".specs-grid", start: "top 80%" }
+});
+
+/* ── PRODUCT SECTION ── */
+gsap.from(".product-img-wrap", {
+  x: -60, opacity: 0, duration: 1, ease: "power3.out",
+  scrollTrigger: { trigger: ".product-section", start: "top 75%" }
+});
+gsap.from(".product-info > *", {
+  y: 40, opacity: 0, duration: 0.7, stagger: 0.1, ease: "power2.out",
+  scrollTrigger: { trigger: ".product-info", start: "top 80%" }
+});
+
+/* ── PACKAGE CARDS ── */
+gsap.from(".package-card", {
+  y: 50, opacity: 0, duration: 0.8, stagger: 0.15, ease: "power2.out",
+  scrollTrigger: { trigger: ".package-grid", start: "top 80%" }
+});
+
+/* ── BUY CTA ── */
+gsap.from(".buy-cta h2, .buy-cta p, .buy-cta-row, .buy-contact", {
+  y: 50, opacity: 0, duration: 0.9, stagger: 0.12, ease: "power3.out",
+  scrollTrigger: { trigger: ".buy-cta", start: "top 80%" }
+});
+
+/* ── FOOTER ── */
+gsap.from(".footer-top, .footer-bottom", {
+  y: 30, opacity: 0, duration: 0.8, stagger: 0.1, ease: "power2.out",
+  scrollTrigger: { trigger: "footer", start: "top 90%" }
+});
+</script>
+</body>
+</html>
